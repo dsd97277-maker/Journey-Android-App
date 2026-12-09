@@ -37,6 +37,25 @@ jobs:
           test -f app/build.gradle.kts
           echo "Project files unpacked at repository root."
 
+      - name: Patch missing DayItinerary note field
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/src/main/java/com/journey/app/data/JourneyModels.kt")
+          s = p.read_text()
+          old = '    val specialReminder: String = "待填写特别提醒",\n    val nodes: List<ItineraryNode> = emptyList()'
+          new = '    val specialReminder: String = "待填写特别提醒",\n    val note: String = "待填写行程备注",\n    val nodes: List<ItineraryNode> = emptyList()'
+          if old in s:
+              p.write_text(s.replace(old, new, 1))
+              print("Patched DayItinerary.note")
+          elif 'val note: String = "待填写行程备注"' in s:
+              print("DayItinerary.note already exists")
+          else:
+              raise SystemExit("Could not locate DayItinerary fields; refusing unsafe patch")
+          PY
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
