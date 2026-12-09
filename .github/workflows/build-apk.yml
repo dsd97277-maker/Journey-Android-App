@@ -11,6 +11,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Unpack project archive if uploaded
+        run: |
+          if [ -f Journey_GitHub_Upload.zip ]; then
+            unzip -o Journey_GitHub_Upload.zip -d .
+          fi
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
